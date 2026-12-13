@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#14181f" />
+  <title>Kavi Messenger — Arialwebtech</title>
+  <style>
+    :root {
+      --bg: #14181f;
+      --surface: #1b2029;
+      --surface-2: #222834;
+      --text: #e6ebf2;
+      --muted: #9aa5b4;
+      --border: #2c3442;
+      --accent: #5b8def;
+      --danger-bg: #331b20;
+      --danger-text: #ff9aa6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.01em;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #2b59c3 0%, #487be8 55%, #76a3ff 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(91, 141, 239, 0.25);
+    }
+
+    .org-tag {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    h2 {
+      margin: 0 0 6px;
+      font-size: 1.15rem;
+    }
+
+    p {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: var(--text);
+      border-color: var(--accent);
+      background: #232d42;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .btn:last-child {
+      margin-bottom: 0;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .error-box {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      font-size: 0.86rem;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .error-box.visible {
+      display: block;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .messages {
+      max-height: 300px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .msg {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      font-size: 0.9rem;
+    }
+
+    .msg-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .composer {
+      display: flex;
+      gap: 8px;
+    }
+
+    .composer input {
+      margin-bottom: 0;
+    }
+
+    .composer button {
+      width: auto;
+      margin-bottom: 0;
+      padding: 0 16px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn-small {
+      width: auto;
+      margin-bottom: 0;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="card brand-row">
+      <div class="logo-badge">Kavi Messenger</div>
+      <span class="org-tag">Arialwebtech</span>
+    </header>
+
+    <div id="errorBox" class="error-box" role="alert"></div>
+
+    <!-- Auth View -->
+    <section id="authCard" class="card">
+      <h2>Sign in</h2>
+      <p>Use Google sign-in or a <code>@handle</code> / phone identifier.</p>
+
+      <button id="googleSignInBtn" type="button" class="btn btn-primary">
+        Continue with Google
+      </button>
+
+      <div class="tabs">
+        <button id="tabHandleBtn" type="button" class="tab-btn active">@Handle / Phone</button>
+        <button id="tabEmailBtn" type="button" class="tab-btn">Email &amp; Password</button>
+      </div>
+
+      <form id="handleForm">
+        <div class="field">
+          <label for="handleInput">@Handle or Phone Number</label>
+          <input id="handleInput" type="text" placeholder="@kavi or +919876543210" required />
+        </div>
+        <button type="submit" class="btn">Continue with @Handle / Phone</button>
+      </form>
+
+      <form id="emailForm" class="hidden">
+        <div class="field">
+          <label for="emailInput">Email</label>
+          <input id="emailInput" type="email" placeholder="you@example.com" required />
+        </div>
+        <div class="field">
+          <label for="passwordInput">Password</label>
+          <input id="passwordInput" type="password" placeholder="At least 6 characters" required />
+        </div>
+        <button type="submit" class="btn">Sign in / Create Account</button>
+      </form>
+    </section>
+
+    <!-- Chat View -->
+    <section id="chatCard" class="card hidden">
+      <div class="topbar-actions">
+        <div>
+          <strong id="currentUserLabel">Signed in</strong>
+          <div id="currentUidLabel" class="org-tag"></div>
+        </div>
+        <button id="signOutBtn" type="button" class="btn btn-small">Sign out</button>
+      </div>
+
+      <div id="messagesList" class="messages"></div>
+
+      <form id="messageForm" class="composer">
+        <input id="messageInput" type="text" placeholder="Write a message..." autocomplete="off" required />
+        <button type="submit" class="btn btn-primary">Send</button>
+      </form>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      signInAnonymously,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      push,
+      onValue,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCrvAaCLnVIVgwEttwoGcqtN3uxQFWaSS4",
+      authDomain: "ot-connect-17f76.firebaseapp.com",
+      databaseURL: "https://ot-connect-17f76-default-rtdb.firebaseio.com",
+      projectId: "ot-connect-17f76",
+      storageBucket: "ot-connect-17f76.firebasestorage.app",
+      messagingSenderId: "853189773316",
+      appId: "1:853189773316:web:a8d5320265febd85890d51",
+      measurementId: "G-TG4QXFD9PT"
+    };
+
+    const errorBox = document.getElementById("errorBox");
+    const authCard = document.getElementById("authCard");
+    const chatCard = document.getElementById("chatCard");
+    const googleSignInBtn = document.getElementById("googleSignInBtn");
+    const tabHandleBtn = document.getElementById("tabHandleBtn");
+    const tabEmailBtn = document.getElementById("tabEmailBtn");
+    const handleForm = document.getElementById("handleForm");
+    const emailForm = document.getElementById("emailForm");
+    const signOutBtn = document.getElementById("signOutBtn");
+    const messagesList = document.getElementById("messagesList");
+    const messageForm = document.getElementById("messageForm");
+    const messageInput = document.getElementById("messageInput");
+    const currentUserLabel = document.getElementById("currentUserLabel");
+    const currentUidLabel = document.getElementById("currentUidLabel");
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.classList.add("visible");
+    }
+
+    function clearError() {
+      errorBox.textContent = "";
+      errorBox.classList.remove("visible");
+    }
+
+    window.addEventListener("error", (event) => {
+      showError("Page error: " + (event.message || "Unknown script error"));
+    });
+    window.addEventListener("unhandledrejection", (event) => {
+      const reason = event.reason;
+      showError("Error: " + (reason?.code ? `${reason.code} — ${reason.message}` : reason?.message || String(reason)));
+    });
+
+    tabHandleBtn.addEventListener("click", () => {
+      clearError();
+      tabHandleBtn.classList.add("active");
+      tabEmailBtn.classList.remove("active");
+      handleForm.classList.remove("hidden");
+      emailForm.classList.add("hidden");
+    });
+
+    tabEmailBtn.addEventListener("click", () => {
+      clearError();
+      tabEmailBtn.classList.add("active");
+      tabHandleBtn.classList.remove("active");
+      emailForm.classList.remove("hidden");
+      handleForm.classList.add("hidden");
+    });
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    getRedirectResult(auth).catch((err) => {
+      showError(`Google redirect error (${err.code || "auth"}): ${err.message}`);
+    });
+
+    googleSignInBtn.addEventListener("click", async () => {
+      clearError();
+      try {
+        await signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        if (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment") {
+          try {
+            await signInWithRedirect(auth, googleProvider);
+          } catch (redirectErr) {
+            showError(`Google sign-in failed (${redirectErr.code || "auth"}): ${redirectErr.message}`);
+          }
+        } else {
+          showError(`Google sign-in failed (${err.code || "auth"}): ${err.message}`);
+        }
+      }
+    });
+
+    handleForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearError();
+      const rawHandle = document.getElementById("handleInput").value.trim();
+      if (!rawHandle) return;
+      try {
+        const cred = await signInAnonymously(auth);
+        await set(ref(db, `kavi_messenger/users/${cred.user.uid}`), {
+          handleOrPhone: rawHandle,
+          provider: "handle_or_phone",
+          updatedAt: serverTimestamp()
+        });
+      } catch (err) {
+        showError(`Handle sign-in failed (${err.code || "auth"}): ${err.message}`);
+      }
+    });
+
+    emailForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearError();
+      const email = document.getElementById("emailInput").value.trim();
+      const password = document.getElementById("passwordInput").value;
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (err) {
+        if (err.code === "auth/user-not-found" || err.code === "auth/invalid-credential") {
+          try {
+            await createUserWithEmailAndPassword(auth, email, password);
+          } catch (createErr) {
+            showError(`Email sign-in failed (${createErr.code || "auth"}): ${createErr.message}`);
+          }
+        } else {
+          showError(`Email sign-in failed (${err.code || "auth"}): ${err.message}`);
+        }
+      }
+    });
+
+    signOutBtn.addEventListener("click", async () => {
+      clearError();
+      await signOut(auth);
+    });
+
+    let unsubscribeMessages = null;
+
+    onAuthStateChanged(auth, async (user) => {
+      if (unsubscribeMessages) {
+        unsubscribeMessages();
+        unsubscribeMessages = null;
+      }
+
+      if (!user) {
+        authCard.classList.remove("hidden");
+        chatCard.classList.add("hidden");
+        return;
+      }
+
+      authCard.classList.add("hidden");
+      chatCard.classList.remove("hidden");
+
+      const displayName = user.displayName || user.email || "Kavi User";
+      currentUserLabel.textContent = displayName;
+      currentUidLabel.textContent = `UID: ${user.uid.slice(0, 10)}...`;
+
+      try {
+        await set(ref(db, `kavi_messenger/users/${user.uid}/presence`), {
+          name: displayName,
+          online: true,
+          lastSeen: serverTimestamp()
+        });
+      } catch (err) {
+        showError(`Profile sync note: ${err.message}`);
+      }
+
+      const msgsRef = ref(db, "kavi_messenger/messages/general");
+      unsubscribeMessages = onValue(
+        msgsRef,
+        (snapshot) => {
+          messagesList.innerHTML = "";
+          const data = snapshot.val() || {};
+          Object.values(data).forEach((item) => {
+            const div = document.createElement("div");
+            div.className = "msg";
+            const meta = document.createElement("div");
+            meta.className = "msg-meta";
+            meta.textContent = item.sender || "User";
+            const body = document.createElement("div");
+            body.textContent = item.text || "";
+            div.appendChild(meta);
+            div.appendChild(body);
+            messagesList.appendChild(div);
+          });
+          messagesList.scrollTop = messagesList.scrollHeight;
+        },
+        (err) => {
+          showError(`Database read error: ${err.message}`);
+        }
+      );
+    });
+
+    messageForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearError();
+      const user = auth.currentUser;
+      const text = messageInput.value.trim();
+      if (!user || !text) return;
+
+      try {
+        const newMsgRef = push(ref(db, "kavi_messenger/messages/general"));
+        await set(newMsgRef, {
+          uid: user.uid,
+          sender: user.displayName || user.email || "Kavi User",
+          text,
+          createdAt: serverTimestamp()
+        });
+        messageInput.value = "";
+      } catch (err) {
+        showError(`Send failed: ${err.message}`);
+      }
+    });
+  </script>
+</body>
+</html>
