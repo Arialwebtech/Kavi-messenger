@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101923">
+<title>KAVI — Messenger</title>
+<style>
+:root{
+ --bg:#0b141a;--panel:#111d26;--panel2:#172630;--panel3:#20323e;--line:#263945;
+ --text:#eaf2f5;--muted:#91a4af;--accent:#16a884;--accent2:#087e68;
+ --bubble-me:#075e50;--bubble-them:#1c2b34;--danger:#ff8d8d;--shadow:0 18px 60px #0005;
+}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+button,input{font:inherit}button{cursor:pointer}
+.app{height:100dvh;width:100%;display:grid;grid-template-columns:360px minmax(0,1fr);max-width:1600px;margin:auto;background:var(--panel);border-inline:1px solid #1b2a33}
+.sidebar{display:flex;flex-direction:column;min-width:0;background:#101b23;border-right:1px solid var(--line);z-index:2}
+.side-head{padding:20px 18px 14px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:11px}.brand-icon{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;
+ background:linear-gradient(145deg,#36d6ae,#087d68);font-weight:900;font-size:21px;color:#062c25;box-shadow:0 8px 25px #16a88433}
+.brand-name{font-weight:850;letter-spacing:.16em;font-size:17px}.brand-sub{font-size:10px;letter-spacing:.17em;color:var(--muted);margin-top:2px}
+.head-actions{display:flex;gap:8px}.icon-btn{width:38px;height:38px;border:1px solid transparent;border-radius:12px;background:transparent;color:#a9bbc4;display:grid;place-items:center;font-size:18px}
+.icon-btn:hover{background:var(--panel3);color:white}.profile-strip{margin:0 16px 13px;padding:10px 12px;background:#172630;border:1px solid #233640;border-radius:14px;display:flex;align-items:center;gap:10px;min-width:0}
+.avatar{width:43px;height:43px;flex:0 0 43px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#3ac8a2,#126b5c);color:#062d26;font-weight:800;font-size:16px;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}.avatar.sm{width:47px;height:47px;flex-basis:47px}.avatar.xs{width:36px;height:36px;flex-basis:36px;font-size:13px}
+.profile-meta{min-width:0;flex:1}.profile-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.profile-caption{font-size:11px;color:var(--muted);margin-top:3px}
+.search-wrap{padding:0 16px 13px;position:relative}.searchbox{display:flex;align-items:center;gap:9px;background:#1a2a34;border:1px solid #263a45;border-radius:12px;padding:0 12px;height:43px;color:var(--muted)}
+.searchbox input{background:transparent;border:0;outline:0;color:var(--text);width:100%;font-size:13px}.searchbox input::placeholder{color:#8296a2}
+.section-label{padding:3px 18px 10px;display:flex;align-items:center;justify-content:space-between;color:#8da1ac;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.people-results{display:none;max-height:34%;overflow:auto;border-bottom:1px solid var(--line);padding:0 9px 9px}
+.people-results.show{display:block}.person-row,.chat-row{display:flex;align-items:center;gap:11px;padding:10px;border-radius:12px;cursor:pointer;min-width:0}
+.person-row:hover,.chat-row:hover{background:#1a2a34}.person-info,.chat-info{flex:1;min-width:0}.person-name,.chat-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.person-handle,.chat-preview{font-size:11px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.person-add{border:1px solid #28685c;background:#123b34;color:#5fe0ba;border-radius:10px;padding:7px 10px;font-size:11px;font-weight:700}
+.chat-list{overflow:auto;flex:1;padding:0 9px 12px}.chat-row.active{background:#203640}.chat-row.active .chat-name{color:#72e0c1}
+.chat-time{font-size:10px;color:#81949f;align-self:flex-start;padding-top:4px}
+.empty-list{padding:26px 15px;text-align:center;color:var(--muted);font-size:12px;line-height:1.6}
+.main{min-width:0;display:flex;flex-direction:column;position:relative;background:#0c171e}
+.welcome{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;
+ background:radial-gradient(ellipse at 50% 45%,#16352f 0%,#0c171e 55%)}
+.welcome-mark{width:92px;height:92px;border-radius:28px;background:linear-gradient(145deg,#3cdbb1,#087d68);display:grid;place-items:center;color:#062c25;font-size:42px;font-weight:900;box-shadow:0 20px 60px #16a88425;margin-bottom:25px}
+.welcome h1{font-size:27px;letter-spacing:-.04em;margin:0 0 10px}.welcome p{max-width:390px;color:var(--muted);font-size:13px;line-height:1.7;margin:0}
+.chat-panel{display:none;height:100%;flex-direction:column;min-height:0}.chat-panel.open{display:flex}
+.chat-header{height:76px;flex:0 0 76px;padding:0 22px;display:flex;align-items:center;gap:12px;background:#14232c;border-bottom:1px solid var(--line)}
+.chat-header-info{flex:1;min-width:0}.chat-header-name{font-weight:750;font-size:14px}.chat-header-status{font-size:11px;color:var(--muted);margin-top:4px}
+.chat-body{flex:1;overflow:auto;padding:24px clamp(14px,4vw,58px);display:flex;flex-direction:column;gap:9px;background-color:#0d1920;
+ background-image:radial-gradient(#27404b 0.7px,transparent .7px);background-size:20px 20px}
+.date-chip{align-self:center;background:#172831;color:#a8bbc4;border:1px solid #263b46;padding:6px 12px;border-radius:20px;font-size:10px;margin-bottom:8px}
+.message{max-width:min(72%,560px);padding:10px 12px 7px;border-radius:13px;background:var(--bubble-them);box-shadow:0 2px 5px #0002;overflow-wrap:anywhere;align-self:flex-start}
+.message.mine{align-self:flex-end;background:var(--bubble-me);border-top-right-radius:4px}.message:not(.mine){border-top-left-radius:4px}
+.message-text{font-size:13px;line-height:1.5;white-space:pre-wrap}.message-meta{display:flex;justify-content:flex-end;gap:7px;font-size:9px;color:#a6c5bd;margin-top:5px}
+.message:not(.mine) .message-meta{color:#8fa5af}
+.composer-wrap{padding:13px 18px max(13px,env(safe-area-inset-bottom));background:#14232c;border-top:1px solid var(--line)}
+.composer{display:flex;align-items:center;gap:10px;max-width:1050px;margin:auto}.composer input{flex:1;min-width:0;height:47px;border:1px solid #2b404b;border-radius:14px;padding:0 16px;background:#1b2c36;color:var(--text);outline:0;font-size:13px}
+.composer input:focus{border-color:#248d76}.send-btn{width:47px;height:47px;border:0;border-radius:14px;background:var(--accent);color:#052d25;font-size:19px;font-weight:900;box-shadow:0 6px 18px #16a8842c}
+.send-btn:disabled{opacity:.5;cursor:wait}
+.notice{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:10;background:#20333d;border:1px solid #36515e;color:#eaf2f5;padding:11px 16px;border-radius:12px;font-size:12px;box-shadow:var(--shadow);transition:.2s;max-width:calc(100vw - 30px)}
+.notice.show{opacity:1;transform:translate(-50%,0)}.notice.error{border-color:#8e4249;color:#ffc1c1}
+.auth-screen{min-height:100dvh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 20%,#164338 0%,#0b141a 55%)}
+.auth-card{width:min(100%,420px);background:#14232c;border:1px solid #2a414c;border-radius:23px;padding:28px;box-shadow:var(--shadow)}
+.auth-brand{justify-content:center;margin-bottom:24px}.auth-card h1{text-align:center;font-size:23px;margin:0 0 8px}.auth-card>p{text-align:center;color:var(--muted);font-size:12px;line-height:1.6;margin:0 0 22px}
+.auth-card label{display:block;color:#9eb0b9;font-size:11px;margin:0 0 7px}.auth-card input{width:100%;height:45px;background:#0d1920;border:1px solid #2b404b;border-radius:11px;padding:0 12px;color:white;outline:0;margin-bottom:14px}
+.auth-card input:focus{border-color:var(--accent)}.auth-btn{width:100%;height:45px;border:0;border-radius:11px;background:var(--accent);color:#062d26;font-weight:800;margin-bottom:10px}
+.google-btn{background:#f5f7f8;color:#1c292f}.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0}.auth-tabs button{height:39px;border:1px solid #2b404b;border-radius:10px;background:#1a2b35;color:#a9bac2;font-size:12px}.auth-tabs button.active{background:#16483d;border-color:#26866f;color:#72e0c1}
+.auth-note{font-size:10px;color:#8397a1;line-height:1.5;margin-top:12px}.auth-error{font-size:11px;line-height:1.5;color:#ffaaaa;margin:0 0 12px;overflow-wrap:anywhere}
+.mobile-back{display:none}
+@media(max-width:760px){
+ body{background:#101b23}.app{display:block;border:0}.sidebar{height:100dvh;width:100%;border:0}.main{display:none;height:100dvh}
+ .app.chat-open .sidebar{display:none}.app.chat-open .main{display:flex}
+ .mobile-back{display:grid}.side-head{padding-top:max(15px,env(safe-area-inset-top))}
+ .chat-header{height:68px;flex-basis:68px;padding:0 13px}.chat-body{padding:16px 12px}.composer-wrap{padding:10px 10px max(10px,env(safe-area-inset-bottom))}
+ .message{max-width:86%}.welcome{display:none}
+}
+</style>
+</head>
+<body>
+<div id="authScreen" class="auth-screen">
+ <section class="auth-card">
+  <div class="brand auth-brand"><div class="brand-icon">K</div><div><div class="brand-name">KAVI</div><div class="brand-sub">MESSENGER</div></div></div>
+  <h1>Good conversations start here.</h1><p>Sign in to find people and start chatting.</p>
+  <div id="authError" class="auth-error"></div>
+  <button id="googleBtn" class="auth-btn google-btn" type="button">Continue with Google</button>
+  <div class="auth-tabs"><button id="loginTab" class="active" type="button">Sign in</button><button id="createTab" type="button">Create account</button></div>
+  <form id="emailForm">
+   <label for="email">Email address</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+   <label for="password">Password</label><input id="password" type="password" minlength="6" autocomplete="current-password" placeholder="At least 6 characters" required>
+   <button id="emailBtn" class="auth-btn" type="submit">Sign in</button>
+  </form>
+  <div class="auth-note">By continuing, you agree to use KAVI respectfully. Guest/handle sign-in is not enabled in this version.</div>
+ </section>
+</div>
+
+<div id="app" class="app hidden">
+ <aside class="sidebar">
+  <div class="side-head">
+   <div class="brand"><div class="brand-icon">K</div><div><div class="brand-name">KAVI</div><div class="brand-sub">MESSENGER</div></div></div>
+   <div class="head-actions"><button id="refreshBtn" class="icon-btn" title="Refresh people" aria-label="Refresh people">↻</button><button id="signOutBtn" class="icon-btn" title="Sign out" aria-label="Sign out">⇥</button></div>
+  </div>
+  <div class="profile-strip"><div id="myAvatar" class="avatar">K</div><div class="profile-meta"><div id="myName" class="profile-name">Your account</div><div class="profile-caption">Your KAVI profile</div></div></div>
+  <div class="search-wrap"><div class="searchbox"><span>⌕</span><input id="searchInput" type="search" placeholder="Search people by name or email…" autocomplete="off"></div></div>
+  <div id="peopleLabel" class="section-label"><span>People on KAVI</span><span id="peopleCount"></span></div>
+  <div id="peopleResults" class="people-results"></div>
+  <div class="section-label"><span>Recent conversations</span><span id="chatCount"></span></div>
+  <div id="chatList" class="chat-list"><div class="empty-list">Loading your conversations…</div></div>
+ </aside>
+
+ <main class="main">
+  <div id="welcome" class="welcome"><div class="welcome-mark">K</div><h1>Your conversations, together.</h1><p>Search for people who have joined KAVI, open a conversation, and make the first move. Your chats stay organised here.</p></div>
+  <section id="chatPanel" class="chat-panel">
+   <header class="chat-header">
+    <button id="backBtn" class="icon-btn mobile-back" aria-label="Back to chats">‹</button>
+    <div id="activeAvatar" class="avatar sm">K</div>
+    <div class="chat-header-info"><div id="activeName" class="chat-header-name">Contact</div><div id="activeStatus" class="chat-header-status">KAVI member</div></div>
+   </header>
+   <div id="chatBody" class="chat-body"></div>
+   <div class="composer-wrap"><form id="messageForm" class="composer"><input id="messageInput" maxlength="2000" autocomplete="off" placeholder="Write a message…" required><button id="sendBtn" class="send-btn" type="submit" aria-label="Send message">➤</button></form></div>
+  </section>
+ </main>
+</div>
+<div id="notice" class="notice"></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import {getDatabase,ref,set,get,update,push,onValue,off,serverTimestamp,query,limitToLast} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+// Existing Firebase project and Realtime Database retained.
+const FIREBASE_CONFIG={
+ apiKey:"AIzaSyCrvAaCLnVIVgwEttwoGcqtN3uxQFWaSS4",
+ authDomain:"ot-connect-17f76.firebaseapp.com",
+ databaseURL:"https://ot-connect-17f76-default-rtdb.firebaseio.com",
+ projectId:"ot-connect-17f76",
+ storageBucket:"ot-connect-17f76.firebasestorage.app",
+ messagingSenderId:"853189773316",
+ appId:"1:853189773316:web:a8d5320265febd85890d51",
+ measurementId:"G-TG4QXFD9PT"
+};
+const appFirebase=initializeApp(FIREBASE_CONFIG),auth=getAuth(appFirebase),db=getDatabase(appFirebase),googleProvider=new GoogleAuthProvider();
+googleProvider.setCustomParameters({prompt:"select_account"});
+const $=id=>document.getElementById(id);
+let currentUser=null,users={},myChats={},activeUid=null,unsubChat=null,unsubChats=null,unsubUsers=null,authMode="signin",noticeTimer=null;
+
+function notify(message,error=false){
+ const n=$("notice");n.textContent=message;n.className="notice show"+(error?" error":"");
+ clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.className="notice",3500);
+}
+function authError(message){$("authError").textContent=message||""}
+function errorText(e){
+ const map={
+ "auth/unauthorized-domain":"This website domain is not authorised in Firebase Authentication → Settings → Authorised domains.",
+ "auth/operation-not-allowed":"Enable this sign-in method in Firebase Authentication → Sign-in method.",
+ "auth/popup-blocked":"The browser blocked the Google sign-in popup. Allow popups and try again.",
+ "auth/popup-closed-by-user":"Google sign-in was closed before finishing.",
+ "auth/network-request-failed":"Network error. Check your internet connection.",
+ "auth/invalid-credential":"Email or password is incorrect.",
+ "auth/email-already-in-use":"This email already has an account. Please sign in.",
+ "auth/user-not-found":"No account found. Choose Create account.",
+ "auth/weak-password":"Use a password with at least 6 characters.",
+ "auth/invalid-email":"Enter a valid email address.",
+ "PERMISSION_DENIED":"Firebase Database rules denied this action. Check the rules provided with this file."
+ };
+ return (map[e?.code]||e?.message||"Something went wrong.")+(e?.code?` (${e.code})`:"");
+}
+function initials(name="KAVI"){return name.trim().split(/\s+/).slice(0,2).map(s=>s[0]||"").join("").toUpperCase()||"K"}
+function safeName(profile,uid){return profile?.displayName||profile?.name||profile?.username||profile?.email||"KAVI member"}
+function avatarNode(el,profile,uid){
+ el.replaceChildren();
+ if(profile?.photoURL){const img=document.createElement("img");img.src=profile.photoURL;img.alt="";img.referrerPolicy="no-referrer";img.onerror=()=>{el.textContent=initials(safeName(profile,uid))};el.appendChild(img)}
+ else el.textContent=initials(safeName(profile,uid));
+}
+function chatId(a,b){return [a,b].sort().join("_")}
+function timeLabel(ts){if(!ts)return "";const d=new Date(ts);return d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}
+function showApp(show){$("authScreen").classList.toggle("hidden",show);$("app").classList.toggle("hidden",!show)}
+function showChatMobile(){if(innerWidth<=760)$("app").classList.add("chat-open")}
+function showSidebarMobile(){$("app").classList.remove("chat-open")}
+
+$("loginTab").onclick=()=>{authMode="signin";$("loginTab").classList.add("active");$("createTab").classList.remove("active");$("emailBtn").textContent="Sign in";$("password").autocomplete="current-password";authError("")};
+$("createTab").onclick=()=>{authMode="create";$("createTab").classList.add("active");$("loginTab").classList.remove("active");$("emailBtn").textContent="Create account";$("password").autocomplete="new-password";authError("")};
+$("emailForm").addEventListener("submit",async e=>{
+ e.preventDefault();authError("");const btn=$("emailBtn");btn.disabled=true;btn.textContent="Please wait…";
+ try{const email=$("email").value.trim(),password=$("password").value;
+  if(authMode==="create")await createUserWithEmailAndPassword(auth,email,password);
+  else await signInWithEmailAndPassword(auth,email,password);
+ }catch(err){authError(errorText(err))}finally{btn.disabled=false;btn.textContent=authMode==="create"?"Create account":"Sign in"}
+});
+$("googleBtn").onclick=async()=>{
+ const btn=$("googleBtn");btn.disabled=true;btn.textContent="Connecting…";authError("");
+ try{await signInWithPopup(auth,googleProvider)}
+ catch(e){if(["auth/popup-blocked","auth/popup-closed-by-user","auth/operation-not-supported-in-this-environment"].includes(e.code)){
+   try{await signInWithRedirect(auth,googleProvider);return}catch(r){authError(errorText(r))}
+  }else authError(errorText(e))}
+ finally{btn.disabled=false;btn.textContent="Continue with Google"}
+};
+try{await getRedirectResult(auth)}catch(e){authError(errorText(e))}
+
+async function ensureProfile(user){
+ const profileRef=ref(db,`kavi_messenger/users/${user.uid}`);
+ const snap=await get(profileRef),old=snap.val()||{};
+ const displayName=user.displayName||old.displayName||user.email?.split("@")[0]||"KAVI member";
+ const profile={
+  uid:user.uid,displayName,email:user.email||old.email||null,
+  photoURL:user.photoURL||old.photoURL||null,
+  provider:user.isAnonymous?"guest":(user.providerData?.[0]?.providerId||"unknown"),
+  createdAt:old.createdAt||serverTimestamp(),lastSeen:serverTimestamp(),online:true
+ };
+ await update(profileRef,profile);
+ $("myName").textContent=displayName;avatarNode($("myAvatar"),profile,user.uid);
+}
+function stopListeners(){
+ if(unsubChat){unsubChat();unsubChat=null}
+ if(unsubChats){unsubChats();unsubChats=null}
+ if(unsubUsers){unsubUsers();unsubUsers=null}
+}
+function startDirectory(){
+ unsubUsers=onValue(ref(db,"kavi_messenger/users"),snap=>{
+  users=snap.val()||{};
+  renderPeople($("searchInput").value);
+  renderChats();
+ },err=>notify("Could not load KAVI members: "+errorText(err),true));
+}
+function startMyChats(){
+ unsubChats=onValue(ref(db,`kavi_messenger/userChats/${currentUser.uid}`),snap=>{
+  myChats=snap.val()||{};renderChats();
+ },err=>notify("Could not load conversations: "+errorText(err),true));
+}
+function renderPeople(term=""){
+ const box=$("peopleResults"),q=term.trim().toLowerCase();box.replaceChildren();
+ if(!q){box.classList.remove("show");$("peopleCount").textContent="";return}
+ const found=Object.entries(users).filter(([uid,p])=>uid!==currentUser?.uid&&
+  [safeName(p,uid),p?.email||"",p?.username||"",p?.handle||""].some(v=>String(v).toLowerCase().includes(q))).slice(0,30);
+ $("peopleCount").textContent=found.length?String(found.length):"0";
+ box.classList.add("show");
+ if(!found.length){const empty=document.createElement("div");empty.className="empty-list";empty.textContent="No matching KAVI members found.";box.appendChild(empty);return}
+ for(const [uid,p] of found){
+  const row=document.createElement("div");row.className="person-row";
+  const av=document.createElement("div");av.className="avatar xs";avatarNode(av,p,uid);
+  const info=document.createElement("div");info.className="person-info";
+  const name=document.createElement("div");name.className="person-name";name.textContent=safeName(p,uid);
+  const sub=document.createElement("div");sub.className="person-handle";sub.textContent=p.email||"KAVI member";
+  info.append(name,sub);
+  const btn=document.createElement("button");btn.className="person-add";btn.textContent="Message";btn.onclick=e=>{e.stopPropagation();openConversation(uid)};
+  row.append(av,info,btn);row.onclick=()=>openConversation(uid);box.appendChild(row);
+ }
+}
+function renderChats(){
+ const list=$("chatList");list.replaceChildren();
+ const entries=Object.entries(myChats).filter(([uid,v])=>v&&uid!==currentUser?.uid).sort((a,b)=>(b[1].updatedAt||0)-(a[1].updatedAt||0));
+ $("chatCount").textContent=entries.length?String(entries.length):"";
+ if(!entries.length){const empty=document.createElement("div");empty.className="empty-list";empty.textContent="No conversations yet. Search for someone above to start chatting.";list.appendChild(empty);return}
+ for(const [uid,meta] of entries){
+  const p=users[uid]||meta.profile||{},row=document.createElement("div");row.className="chat-row"+(activeUid===uid?" active":"");row.onclick=()=>openConversation(uid);
+  const av=document.createElement("div");av.className="avatar";avatarNode(av,p,uid);
+  const info=document.createElement("div");info.className="chat-info";
+  const name=document.createElement("div");name.className="chat-name";name.textContent=safeName(p,uid);
+  const preview=document.createElement("div");preview.className="chat-preview";preview.textContent=meta.lastMessage||"Tap to open conversation";
+  info.append(name,preview);
+  const time=document.createElement("div");time.className="chat-time";time.textContent=timeLabel(meta.updatedAt);
+  row.append(av,info,time);list.appendChild(row);
+ }
+}
+async function openConversation(otherUid){
+ if(!currentUser||otherUid===currentUser.uid)return;
+ activeUid=otherUid;const p=users[otherUid]||{};
+ $("welcome").classList.add("hidden");$("chatPanel").classList.add("open");
+ $("activeName").textContent=safeName(p,otherUid);
+ $("activeStatus").textContent=p.online?"Online":"KAVI member";
+ avatarNode($("activeAvatar"),p,otherUid);
+ showChatMobile();renderChats();
+ if(unsubChat){unsubChat();unsubChat=null}
+ const id=chatId(currentUser.uid,otherUid),chatRef=ref(db,`kavi_messenger/chats/${id}`);
+ try{
+  await update(ref(db,`kavi_messenger/userChats/${currentUser.uid}/${otherUid}`),{
+   updatedAt:serverTimestamp(),profile:{displayName:safeName(p,otherUid),photoURL:p.photoURL||null}
+  });
+  await update(ref(db,`kavi_messenger/userChats/${otherUid}/${currentUser.uid}`),{
+   updatedAt:serverTimestamp(),profile:{displayName:currentUser.displayName||currentUser.email||"KAVI member",photoURL:currentUser.photoURL||null}
+  });
+ }catch(e){notify("Could not prepare chat: "+errorText(e),true)}
+ unsubChat=onValue(query(ref(db,`kavi_messenger/chats/${id}/messages`),limitToLast(150)),snap=>{
+  const body=$("chatBody");body.replaceChildren();
+  const date=document.createElement("div");date.className="date-chip";date.textContent="Messages are private to this conversation";body.appendChild(date);
+  const data=snap.val()||{},items=Object.entries(data).sort((a,b)=>(a[1].createdAt||0)-(b[1].createdAt||0));
+  if(!items.length){const empty=document.createElement("div");empty.className="empty-list";empty.textContent="This is the beginning of your conversation. Say hello!";body.appendChild(empty)}
+  for(const [,m] of items){
+   const bubble=document.createElement("div");bubble.className="message"+(m.uid===currentUser.uid?" mine":"");
+   const text=document.createElement("div");text.className="message-text";text.textContent=m.text||"";
+   const meta=document.createElement("div");meta.className="message-meta";meta.textContent=timeLabel(m.createdAt);
+   bubble.append(text,meta);body.appendChild(bubble);
+  }
+  body.scrollTop=body.scrollHeight;
+ },e=>notify("Could not read this chat: "+errorText(e),true));
+}
+$("searchInput").addEventListener("input",e=>renderPeople(e.target.value));
+$("refreshBtn").onclick=async()=>{try{const snap=await get(ref(db,"kavi_messenger/users"));users=snap.val()||{};renderPeople($("searchInput").value);notify("Member list refreshed.")}catch(e){notify(errorText(e),true)}};
+$("backBtn").onclick=()=>showSidebarMobile();
+$("messageForm").addEventListener("submit",async e=>{
+ e.preventDefault();const text=$("messageInput").value.trim();if(!text||!activeUid)return;
+ const btn=$("sendBtn");btn.disabled=true;
+ try{
+  const id=chatId(currentUser.uid,activeUid),messagesRef=ref(db,`kavi_messenger/chats/${id}/messages`),newRef=push(messagesRef);
+  await set(newRef,{uid:currentUser.uid,text,createdAt:serverTimestamp()});
+  const updates={};
+  updates[`kavi_messenger/userChats/${currentUser.uid}/${activeUid}/lastMessage`]=text.slice(0,100);
+  updates[`kavi_messenger/userChats/${currentUser.uid}/${activeUid}/updatedAt`]=serverTimestamp();
+  updates[`kavi_messenger/userChats/${activeUid}/${currentUser.uid}/lastMessage`]=text.slice(0,100);
+  updates[`kavi_messenger/userChats/${activeUid}/${currentUser.uid}/updatedAt`]=serverTimestamp();
+  await update(ref(db),updates);$("messageInput").value="";
+ }catch(e){notify("Message could not be sent: "+errorText(e),true)}
+ finally{btn.disabled=false;$("messageInput").focus()}
+});
+$("signOutBtn").onclick=async()=>{try{if(currentUser)await update(ref(db,`kavi_messenger/users/${currentUser.uid}`),{online:false,lastSeen:serverTimestamp()});stopListeners();await signOut(auth)}catch(e){notify(errorText(e),true)}};
+
+onAuthStateChanged(auth,async user=>{
+ stopListeners();currentUser=user;activeUid=null;myChats={};users={};
+ if(!user){showApp(false);return}
+ try{
+  await ensureProfile(user);showApp(true);
+  $("welcome").classList.remove("hidden");$("chatPanel").classList.remove("open");
+  startDirectory();startMyChats();
+ }catch(e){notify("Signed in, but profile setup failed: "+errorText(e),true);showApp(true)}
+});
+window.addEventListener("resize",()=>{if(innerWidth>760)$("app").classList.remove("chat-open")});
+</script>
+</body>
+</html>
