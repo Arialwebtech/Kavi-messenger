@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#14181f" />
+  <title>KAVI Messenger — Arialwebtech</title>
+  <style>
+    :root {
+      --bg:#14181f; --surface:#1b2029; --surface2:#222834;
+      --text:#e6ebf2; --muted:#9aa5b4; --border:#2c3442;
+      --accent:#5b8def; --danger-bg:#331b20; --danger:#ff9aa6;
+      --ok-bg:#182b24; --ok:#8ce0b8;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;padding:20px 14px;display:flex;justify-content:center;
+      background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    button,input{font:inherit}
+    .app{width:100%;max-width:520px;display:flex;flex-direction:column;gap:14px}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px}
+    .brand{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand-mark{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.12em}
+    .brand-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+      background:linear-gradient(145deg,#76a3ff,#2b59c3);color:white;font-size:20px;
+      box-shadow:0 5px 18px #5b8def40}
+    .brand-name{font-size:1.12rem}
+    .org{font-size:.78rem;color:var(--muted)}
+    h1{font-size:1.28rem;margin:0 0 7px}
+    h2{font-size:1.05rem;margin:0 0 6px}
+    p{color:var(--muted);font-size:.9rem;line-height:1.5;margin:0 0 14px}
+    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+    .tab,.btn{border:1px solid var(--border);border-radius:11px;background:var(--surface2);color:var(--text);cursor:pointer}
+    .tab{padding:10px;font-size:.88rem;color:var(--muted)}
+    .tab.active{border-color:var(--accent);background:#232d42;color:var(--text)}
+    .field{display:flex;flex-direction:column;gap:7px;margin-bottom:13px}
+    label{font-size:.83rem;color:var(--muted)}
+    input{width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;
+      background:var(--bg);color:var(--text);outline:none}
+    input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #5b8def20}
+    .btn{width:100%;padding:12px 14px;font-weight:650;margin:0 0 9px}
+    .btn:last-child{margin-bottom:0}
+    .primary{background:var(--accent);border-color:var(--accent);color:#fff}
+    .google{background:#f7f8fa;color:#20242b;border-color:#f7f8fa}
+    .btn:disabled{opacity:.6;cursor:wait}
+    .separator{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.76rem;margin:12px 0}
+    .separator:before,.separator:after{content:"";height:1px;background:var(--border);flex:1}
+    .status{display:none;padding:11px 12px;border-radius:10px;font-size:.85rem;line-height:1.45;overflow-wrap:anywhere}
+    .status.error{display:block;background:var(--danger-bg);color:var(--danger)}
+    .status.info{display:block;background:var(--ok-bg);color:var(--ok)}
+    .status.warning{display:block;background:#332b1b;color:#f3d18b}
+    .hidden{display:none!important}
+    .hint{font-size:.78rem;color:var(--muted);margin-top:7px;line-height:1.45}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+    .small{width:auto;margin:0;padding:8px 12px;font-size:.82rem}
+    .messages{height:min(48vh,420px);min-height:190px;overflow:auto;display:flex;flex-direction:column;gap:9px;
+      padding:12px;border-radius:11px;background:var(--bg);border:1px solid var(--border);margin-bottom:12px}
+    .msg{padding:9px 11px;border-radius:10px;background:var(--surface2);overflow-wrap:anywhere}
+    .meta{font-size:.73rem;color:var(--muted);margin-bottom:4px}
+    .composer{display:flex;gap:8px}
+    .composer input{min-width:0}
+    .composer button{width:auto;white-space:nowrap;margin:0}
+    .empty{margin:auto;text-align:center;color:var(--muted);font-size:.86rem}
+    code{color:#b7cbff}
+  </style>
+</head>
+<body>
+<main class="app">
+  <header class="card brand">
+    <div class="brand-mark"><span class="brand-icon">K</span><span class="brand-name">KAVI</span></div>
+    <span class="org">MESSENGER · ARIALWEBTECH</span>
+  </header>
+
+  <div id="statusBox" class="status" role="status" aria-live="polite"></div>
+
+  <section id="authCard" class="card">
+    <h1>Welcome to KAVI</h1>
+    <p>Sign in to continue to your conversations.</p>
+
+    <button id="googleSignInBtn" type="button" class="btn google">Continue with Google</button>
+    <div class="separator">OR CONTINUE WITH EMAIL</div>
+
+    <div class="tabs">
+      <button id="tabSignIn" type="button" class="tab active">Sign in</button>
+      <button id="tabCreate" type="button" class="tab">Create account</button>
+    </div>
+
+    <form id="emailForm">
+      <div class="field">
+        <label for="emailInput">Email address</label>
+        <input id="emailInput" type="email" placeholder="you@example.com" autocomplete="email" required />
+      </div>
+      <div class="field">
+        <label for="passwordInput">Password</label>
+        <input id="passwordInput" type="password" placeholder="Your password" autocomplete="current-password" minlength="6" required />
+      </div>
+      <button id="emailSubmitBtn" type="submit" class="btn primary">Sign in</button>
+    </form>
+
+    <div class="separator">OR USE A DISPLAY HANDLE</div>
+    <form id="handleForm">
+      <div class="field">
+        <label for="handleInput">Choose a display handle</label>
+        <input id="handleInput" type="text" placeholder="@yourname" maxlength="30" autocomplete="nickname" required />
+      </div>
+      <button id="handleSubmitBtn" type="submit" class="btn">Continue as guest</button>
+      <div class="hint">Guest mode creates an anonymous Firebase account. A handle or phone number is not verified and cannot be used as a password-based login. Phone-number sign-in requires Firebase Phone Authentication and OTP verification.</div>
+    </form>
+  </section>
+
+  <section id="chatCard" class="card hidden">
+    <div class="topbar">
+      <div><strong id="currentUserLabel">Signed in</strong><div id="currentUidLabel" class="org"></div></div>
+      <button id="signOutBtn" type="button" class="btn small">Sign out</button>
+    </div>
+    <div class="messages" id="messagesList"><div class="empty">Loading messages…</div></div>
+    <form id="messageForm" class="composer">
+      <input id="messageInput" type="text" placeholder="Write a message…" autocomplete="off" maxlength="2000" required />
+      <button type="submit" class="btn primary">Send</button>
+    </form>
+    <div class="hint">This version connects to the existing shared general chat.</div>
+  </section>
+</main>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import {
+    getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect,
+    getRedirectResult, signInAnonymously, createUserWithEmailAndPassword,
+    signInWithEmailAndPassword, onAuthStateChanged, signOut
+  } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+  import {
+    getDatabase, ref, set, push, onValue, serverTimestamp, query, limitToLast
+  } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+  // Existing Firebase project configuration retained.
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyCrvAaCLnVIVgwEttwoGcqtN3uxQFWaSS4",
+    authDomain: "ot-connect-17f76.firebaseapp.com",
+    databaseURL: "https://ot-connect-17f76-default-rtdb.firebaseio.com",
+    projectId: "ot-connect-17f76",
+    storageBucket: "ot-connect-17f76.firebasestorage.app",
+    messagingSenderId: "853189773316",
+    appId: "1:853189773316:web:a8d5320265febd85890d51",
+    measurementId: "G-TG4QXFD9PT"
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const statusBox = $("statusBox");
+  const authCard = $("authCard");
+  const chatCard = $("chatCard");
+  const googleBtn = $("googleSignInBtn");
+  const emailForm = $("emailForm");
+  const handleForm = $("handleForm");
+  const emailSubmitBtn = $("emailSubmitBtn");
+  const handleSubmitBtn = $("handleSubmitBtn");
+  const messagesList = $("messagesList");
+
+  function status(message = "", type = "info") {
+    statusBox.textContent = message;
+    statusBox.className = message ? `status ${type}` : "status";
+  }
+  function friendlyError(error) {
+    const code = error?.code || "";
+    const messages = {
+      "auth/unauthorized-domain": "This website domain is not authorized in Firebase. Add your GitHub Pages domain in Firebase Authentication → Settings → Authorized domains.",
+      "auth/operation-not-allowed": "This sign-in method is disabled. Enable it in Firebase Authentication → Sign-in method.",
+      "auth/popup-blocked": "The browser blocked the Google sign-in popup. Allow popups or try again.",
+      "auth/popup-closed-by-user": "The Google sign-in window was closed before completion.",
+      "auth/network-request-failed": "Network request failed. Check your internet connection and try again.",
+      "auth/invalid-api-key": "The Firebase API key is invalid. Check the existing Firebase project configuration.",
+      "auth/email-already-in-use": "An account already exists with this email. Choose Sign in.",
+      "auth/invalid-credential": "Email or password is incorrect. If this is your first time, choose Create account.",
+      "auth/user-not-found": "No account exists with this email. Choose Create account.",
+      "auth/weak-password": "Choose a password with at least 6 characters.",
+      "auth/invalid-email": "Enter a valid email address.",
+      "auth/too-many-requests": "Too many attempts. Wait a little and try again.",
+      "auth/admin-restricted-operation": "This authentication method is not enabled for this Firebase project."
+    };
+    return `${messages[code] || error?.message || "An unexpected error occurred."}${code ? ` (${code})` : ""}`;
+  }
+  function setBusy(button, busy, busyText, normalText) {
+    button.disabled = busy;
+    button.textContent = busy ? busyText : normalText;
+  }
+
+  let emailMode = "signin";
+  $("tabSignIn").addEventListener("click", () => {
+    emailMode = "signin";
+    $("tabSignIn").classList.add("active");
+    $("tabCreate").classList.remove("active");
+    $("emailSubmitBtn").textContent = "Sign in";
+    $("passwordInput").autocomplete = "current-password";
+    status();
+  });
+  $("tabCreate").addEventListener("click", () => {
+    emailMode = "create";
+    $("tabCreate").classList.add("active");
+    $("tabSignIn").classList.remove("active");
+    $("emailSubmitBtn").textContent = "Create account";
+    $("passwordInput").autocomplete = "new-password";
+    status();
+  });
+
+  let app, auth, db, googleProvider;
+  try {
+    app = initializeApp(FIREBASE_CONFIG);
+    auth = getAuth(app);
+    db = getDatabase(app);
+    googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: "select_account" });
+  } catch (error) {
+    status(`Firebase initialization failed: ${friendlyError(error)}`, "error");
+    throw error;
+  }
+
+  // Complete a Google redirect sign-in if the browser returned from Google.
+  try {
+    await getRedirectResult(auth);
+  } catch (error) {
+    status(`Google sign-in failed: ${friendlyError(error)}`, "error");
+  }
+
+  googleBtn.addEventListener("click", async () => {
+    setBusy(googleBtn, true, "Connecting to Google…", "Continue with Google");
+    status("Opening Google sign-in…", "info");
+    try {
+      // Popup is attempted first; redirect is used when popups are blocked/unsupported.
+      await signInWithPopup(auth, googleProvider);
+      status();
+    } catch (error) {
+      const redirectEligible = [
+        "auth/popup-blocked",
+        "auth/popup-closed-by-user",
+        "auth/operation-not-supported-in-this-environment"
+      ].includes(error.code);
+      if (redirectEligible) {
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        } catch (redirectError) {
+          status(`Google sign-in failed: ${friendlyError(redirectError)}`, "error");
+        }
+      } else {
+        status(`Google sign-in failed: ${friendlyError(error)}`, "error");
+      }
+    } finally {
+      setBusy(googleBtn, false, "", "Continue with Google");
+    }
+  });
+
+  emailForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const email = $("emailInput").value.trim();
+    const password = $("passwordInput").value;
+    setBusy(emailSubmitBtn, true, "Please wait…", emailMode === "signin" ? "Sign in" : "Create account");
+    status(emailMode === "signin" ? "Signing in…" : "Creating your account…", "info");
+    try {
+      if (emailMode === "create") {
+        await createUserWithEmailAndPassword(auth, email, password);
+      } else {
+        await signInWithEmailAndPassword(auth, email, password);
+      }
+      status();
+      emailForm.reset();
+    } catch (error) {
+      status(friendlyError(error), "error");
+    } finally {
+      setBusy(emailSubmitBtn, false, "", emailMode === "signin" ? "Sign in" : "Create account");
+    }
+  });
+
+  handleForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const handle = $("handleInput").value.trim().replace(/^@/, "");
+    if (!handle) return;
+    setBusy(handleSubmitBtn, true, "Creating guest session…", "Continue as guest");
+    status("Creating a guest session…", "info");
+    try {
+      const credential = await signInAnonymously(auth);
+      await set(ref(db, `kavi_messenger/users/${credential.user.uid}`), {
+        handleOrPhone: `@${handle}`,
+        provider: "handle_or_phone",
+        updatedAt: serverTimestamp()
+      });
+      status();
+    } catch (error) {
+      status(`Guest sign-in failed: ${friendlyError(error)}`, "error");
+    } finally {
+      setBusy(handleSubmitBtn, false, "", "Continue as guest");
+    }
+  });
+
+  $("signOutBtn").addEventListener("click", async () => {
+    try {
+      await signOut(auth);
+      status("You have signed out.", "info");
+    } catch (error) {
+      status(`Sign-out failed: ${friendlyError(error)}`, "error");
+    }
+  });
+
+  let unsubscribeMessages = null;
+  onAuthStateChanged(auth, async (user) => {
+    if (unsubscribeMessages) {
+      unsubscribeMessages();
+      unsubscribeMessages = null;
+    }
+    if (!user) {
+      authCard.classList.remove("hidden");
+      chatCard.classList.add("hidden");
+      return;
+    }
+
+    authCard.classList.add("hidden");
+    chatCard.classList.remove("hidden");
+    const displayName = user.displayName || user.email || "Kavi Guest";
+    $("currentUserLabel").textContent = displayName;
+    $("currentUidLabel").textContent = `UID: ${user.uid.slice(0, 10)}…`;
+
+    try {
+      await set(ref(db, `kavi_messenger/users/${user.uid}/presence`), {
+        name: displayName,
+        online: true,
+        lastSeen: serverTimestamp()
+      });
+    } catch (error) {
+      status(`Signed in, but profile sync failed: ${friendlyError(error)}`, "error");
+    }
+
+    const messagesRef = query(ref(db, "kavi_messenger/messages/general"), limitToLast(100));
+    unsubscribeMessages = onValue(messagesRef, (snapshot) => {
+      messagesList.replaceChildren();
+      const data = snapshot.val() || {};
+      const entries = Object.entries(data).sort((a, b) =>
+        (a[1]?.createdAt || 0) - (b[1]?.createdAt || 0)
+      );
+      if (!entries.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "No messages yet. Start the conversation.";
+        messagesList.appendChild(empty);
+        return;
+      }
+      for (const [, item] of entries) {
+        const message = document.createElement("div");
+        message.className = "msg";
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent = item.sender || "Kavi User";
+        const body = document.createElement("div");
+        body.textContent = item.text || "";
+        message.append(meta, body);
+        messagesList.appendChild(message);
+      }
+      messagesList.scrollTop = messagesList.scrollHeight;
+    }, (error) => {
+      status(`Could not load messages: ${friendlyError(error)}. Check your Realtime Database rules.`, "error");
+    });
+  }, (error) => {
+    status(`Authentication state error: ${friendlyError(error)}`, "error");
+  });
+
+  $("messageForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const user = auth.currentUser;
+    const messageText = $("messageInput").value.trim();
+    if (!user || !messageText) return;
+    const sendButton = $("messageForm").querySelector("button");
+    setBusy(sendButton, true, "Sending…", "Send");
+    try {
+      const messageRef = push(ref(db, "kavi_messenger/messages/general"));
+      await set(messageRef, {
+        uid: user.uid,
+        sender: user.displayName || user.email || "Kavi Guest",
+        text: messageText,
+        createdAt: serverTimestamp()
+      });
+      $("messageInput").value = "";
+      status();
+    } catch (error) {
+      status(`Message could not be sent: ${friendlyError(error)}. Check your Realtime Database rules.`, "error");
+    } finally {
+      setBusy(sendButton, false, "", "Send");
+      $("messageInput").focus();
+    }
+  });
+
+  window.addEventListener("unhandledrejection", (event) => {
+    status(`Unexpected app error: ${friendlyError(event.reason || {})}`, "error");
+  });
+</script>
+</body>
+</html>
